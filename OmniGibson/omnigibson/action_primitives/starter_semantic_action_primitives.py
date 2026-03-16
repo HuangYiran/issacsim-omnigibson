@@ -205,6 +205,7 @@ class StarterSemanticActionPrimitives(BaseActionPrimitiveSet):
         )
 
         self._task_relevant_objects_only = task_relevant_objects_only
+        self._active_arm = None
 
         self._enable_head_tracking = enable_head_tracking
         self._always_track_eef = always_track_eef
@@ -240,7 +241,13 @@ class StarterSemanticActionPrimitives(BaseActionPrimitiveSet):
     @property
     def arm(self):
         assert isinstance(self.robot, ManipulationRobot), "Cannot use arm for non-manipulation robot"
-        return self.robot.default_arm
+        return self._active_arm if self._active_arm is not None else self.robot.default_arm
+
+    @arm.setter
+    def arm(self, value):
+        if value is not None:
+            assert value in self.robot.arm_names, f"Invalid arm '{value}', must be one of {self.robot.arm_names}"
+        self._active_arm = value
 
     def _postprocess_action(self, action):
         """Postprocesses action by applying head tracking."""
@@ -1791,9 +1798,16 @@ class StarterSemanticActionPrimitives(BaseActionPrimitiveSet):
 
         target_pose = eef_pose
 
-        obj_rooms = (
-            obj.in_rooms if obj.in_rooms else [self.robot.scene._seg_map.get_room_instance_by_point(target_pose[0][:2])]
-        )
+        has_seg_map = hasattr(self.robot.scene, "_seg_map") and self.robot.scene._seg_map is not None
+
+        if has_seg_map:
+            obj_rooms = (
+                obj.in_rooms
+                if obj.in_rooms
+                else [self.robot.scene._seg_map.get_room_instance_by_point(target_pose[0][:2])]
+            )
+        else:
+            obj_rooms = None
 
         attempt = 0
         if not skip_obstacle_update:
@@ -1812,6 +1826,9 @@ class StarterSemanticActionPrimitives(BaseActionPrimitiveSet):
                             yaw + math.pi - avg_arm_workspace_range,
                         ]
                     )
+
+                    if obj_rooms is None:
+                        break
 
                     # Check room
                     if self.robot.scene._seg_map.get_room_instance_by_point(candidate_2d_pose[:2]) in obj_rooms:

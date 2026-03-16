@@ -263,11 +263,18 @@ def _launch_app():
             lazy.isaacsim.core.utils.extensions.enable_extension("omni.kit.livestream.native")
             print(f"Now streaming on {ip} via Omniverse Streaming Client")
         elif gm.REMOTE_STREAMING == "webrtc":
-            # Enable WebRTC Livestream extension
-            app.set_setting("/exts/omni.services.transport.server.http/port", gm.HTTP_PORT)
-            app.set_setting("/app/livestream/port", gm.WEBRTC_PORT)
-            lazy.isaacsim.core.utils.extensions.enable_extension("omni.services.streamclient.webrtc")
-            print(f"Now streaming on: http://{ip}:{gm.HTTP_PORT}/streaming/webrtc-client?server={ip}")
+            app.set_setting("/app/livestream/port", int(gm.WEBRTC_PORT))
+
+            if gm.PUBLIC_IP:
+                app.set_setting("/app/livestream/publicEndpointAddress", gm.PUBLIC_IP)
+                print(f"WebRTC public endpoint set to {gm.PUBLIC_IP}")
+
+            lazy.isaacsim.core.utils.extensions.enable_extension("omni.kit.livestream.core")
+            lazy.isaacsim.core.utils.extensions.enable_extension("omni.kit.streamsdk.plugins")
+            lazy.isaacsim.core.utils.extensions.enable_extension("omni.kit.livestream.webrtc")
+
+            connect_ip = gm.PUBLIC_IP or ip
+            print(f"Now streaming via WebRTC on {connect_ip}:{gm.WEBRTC_PORT}")
         else:
             raise ValueError(
                 f"Invalid REMOTE_STREAMING option {gm.REMOTE_STREAMING}. Must be one of None, native, webrtc."

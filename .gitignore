@@ -6,3 +6,6 @@ gha-creds-*.json
 # training
 outputs/
 /*.ipynb
+
+# web server demo output
+OmniGibson/web_server_demo_output/

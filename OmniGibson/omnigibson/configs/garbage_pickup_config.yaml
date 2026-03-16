@@ -1,0 +1,111 @@
+env:
+  action_frequency: 30
+  physics_frequency: 120
+  device: null
+  automatic_reset: false
+  flatten_action_space: false
+  flatten_obs_space: false
+  use_external_obs: false
+  initial_pos_z_offset: 0.1
+  external_sensors: null
+
+render:
+  viewer_width: 1280
+  viewer_height: 720
+
+scene:
+  type: Scene
+  use_floor_plane: true
+  floor_plane_visible: true
+  floor_plane_color: [0.8, 0.8, 0.8]
+  use_skybox: true
+
+robots:
+  - type: R1Pro
+    obs_modalities: [rgb]
+    include_sensor_names: null
+    exclude_sensor_names: null
+    scale: 1.0
+    self_collision: false
+    action_normalize: false
+    action_type: continuous
+    grasping_mode: sticky
+    position: [0.0, 0.0, 0.0]
+    orientation: [0.0, 0.0, 0.0, 1.0]
+    sensor_config:
+      VisionSensor:
+        sensor_kwargs:
+          image_height: 128
+          image_width: 128
+    controller_config:
+      base:
+        name: HolonomicBaseJointController
+        motor_type: position
+        command_input_limits: null
+        use_impedances: false
+      trunk:
+        name: JointController
+        motor_type: position
+        command_input_limits: null
+        use_delta_commands: false
+        use_impedances: false
+      arm_left:
+        name: JointController
+        motor_type: position
+        command_input_limits: null
+        use_delta_commands: false
+        use_impedances: false
+      arm_right:
+        name: JointController
+        motor_type: position
+        command_input_limits: null
+        use_delta_commands: false
+        use_impedances: false
+      gripper_left:
+        name: JointController
+        motor_type: position
+        command_input_limits: null
+        use_delta_commands: false
+        use_impedances: false
+      gripper_right:
+        name: JointController
+        motor_type: position
+        command_input_limits: null
+        use_delta_commands: false
+        use_impedances: false
+
+objects:
+  - type: DatasetObject
+    name: trash_bin
+    category: trash_can
+    model: cdzyew
+    position: [1.5, 0.0, 0.3]
+    orientation: [0.0, 0.0, 0.0, 1.0]
+  - type: DatasetObject
+    name: garbage_0
+    category: can_of_soda
+    model: bfrzvk
+    position: [-0.5, 0.8, 0.1]
+    orientation: [0.0, 0.0, 0.0, 1.0]
+  - type: DatasetObject
+    name: garbage_1
+    category: can_of_soda
+    model: chwjfu
+    position: [0.3, -0.7, 0.1]
+    orientation: [0.0, 0.0, 0.0, 1.0]
+  - type: DatasetObject
+    name: garbage_2
+    category: can_of_soda
+    model: evcxlr
+    position: [-0.8, -0.3, 0.1]
+    orientation: [0.0, 0.0, 0.0, 1.0]
+
+task:
+  type: GarbagePickupTask
+  bin_name: trash_bin
+  garbage_names: [garbage_0, garbage_1, garbage_2]
+  objects_config: []  # will be populated from "objects" section by the demo script
+  termination_config:
+    max_steps: 100000
+  reward_config:
+    r_potential: 1.0
